@@ -155,6 +155,8 @@ export interface RightPanelTabsProps {
   inlineSize?: PreviewPanelInlineSize;
   layoutControls?: ReactNode;
   selectionScope?: string | null;
+  /** g3code: rendered before the surface tabs (the Chat tab). */
+  leadingTab?: ReactNode;
   surfaces: readonly RightPanelSurface[];
   environmentId: EnvironmentId | null;
   activeSurfaceId: string | null;
@@ -1777,6 +1779,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             }}
           >
             <div className="flex h-full w-max min-w-full items-center gap-1 in-data-dragging-selection:overflow-x-clip">
+              {props.leadingTab}
               <SortableTabList
                 key={props.selectionScope}
                 surfaces={props.surfaces}
