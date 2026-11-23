@@ -4756,6 +4756,7 @@ export default function ChatView(props: ChatViewProps) {
         ) : null}
       </div>
 
+      {maximizedChatLayout.overlay}
       {rightPanelPresent && activeThreadRef && !embedded ? (
         <ChatRightPanel
           ref={rightPanelTabsRef}
