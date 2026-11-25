@@ -51,7 +51,7 @@ const forcedShutdownTimeoutMs = 1_500;
 const restartDebounceMs = 120;
 // An app that exits on its own this soon after starting (a crash, or a copy that lost the
 // single-instance lock to a window still running) is retried with backoff, then left stopped
-// until the next rebuild, so the supervisor never respawns it in a loop.
+// until the supervisor is restarted, so the supervisor never respawns it in a loop.
 const quickExitWindowMs = 10_000;
 const maxQuickExits = 3;
 const quickExitBackoffMs = 1_000;
@@ -202,7 +202,7 @@ async function restartAfterUnexpectedExit(reason) {
   if (quickExits >= maxQuickExits) {
     log(
       `T3 Code (Dev) ${reason} ${quickExits} times within ${quickExitWindowMs / 1000}s of starting${holderNote}. ` +
-        "Not relaunching until the next rebuild.",
+        "Quit any other dev desktop app and restart this supervisor.",
     );
     return;
   }
@@ -271,7 +271,11 @@ function startWatchers() {
           return;
         }
 
-        // A rebuild may fix whatever made the app exit early, so it gets a fresh set of tries.
+        // Rebuilds must not revive a supervisor that keeps losing the single-instance lock.
+        if (quickExits >= maxQuickExits) {
+          return;
+        }
+
         quickExits = 0;
         rebuildGeneration += 1;
         scheduleRestart();
