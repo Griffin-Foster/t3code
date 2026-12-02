@@ -3492,7 +3492,8 @@ export default function ChatView(props: ChatViewProps) {
       activeSurfaceId={activeRightPanelSurface?.id ?? null}
       threadRef={activeThreadRef}
       environmentId={activeThread.environmentId}
-      visible={rightPanelOpen}
+      // g3code: the Chat tab covers the panel, but a browser page draws above the app, so hide it too.
+      visible={rightPanelOpen && maximizedChatLayout.mode !== "chat-tab"}
       composerDraftTarget={composerDraftTarget}
       keybindings={keybindings}
       configuredPreviewUrls={configuredPreviewUrls}
