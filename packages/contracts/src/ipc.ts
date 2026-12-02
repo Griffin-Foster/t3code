@@ -34,6 +34,8 @@ export interface ContextMenuItem<T extends string = string> {
   iconImage?: string;
   separatorBefore?: boolean;
   checked?: boolean;
+  /** g3code: shown at the end of the row; display only, the app's own key handling runs it. */
+  shortcut?: KeybindingShortcut;
   children?: readonly ContextMenuItem<T>[];
 }
 
@@ -52,6 +54,7 @@ export interface ContextMenuItemSchemaType {
   readonly iconImage?: string;
   readonly separatorBefore?: boolean;
   readonly checked?: boolean;
+  readonly shortcut?: KeybindingShortcut;
   readonly children?: readonly ContextMenuItemSchemaType[];
 }
 
@@ -66,6 +69,7 @@ export const ContextMenuItemSchema: Schema.Codec<ContextMenuItemSchemaType> = Sc
   iconImage: Schema.optionalKey(Schema.String),
   separatorBefore: Schema.optionalKey(Schema.Boolean),
   checked: Schema.optionalKey(Schema.Boolean),
+  shortcut: Schema.optionalKey(KeybindingShortcut),
   children: Schema.optionalKey(
     Schema.Array(
       Schema.suspend((): Schema.Codec<ContextMenuItemSchemaType> => ContextMenuItemSchema),

@@ -1,4 +1,4 @@
-import type { ContextMenuItem } from "@t3tools/contracts";
+import type { ContextMenuItem, KeybindingCommand } from "@t3tools/contracts";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import { msg } from "gt-react";
 
@@ -31,6 +31,18 @@ export type ThreadActionMenuId =
   | "copy-thread-id"
   | "archive"
   | "delete";
+
+/** g3code: the keyboard command behind each thread menu item, so the menu can show its shortcut. */
+export const THREAD_ACTION_SHORTCUT_COMMANDS: Partial<
+  Record<ThreadActionMenuId, KeybindingCommand>
+> = {
+  find: "chat.find",
+  pin: "thread.pin",
+  unpin: "thread.pin",
+  settle: "thread.settle",
+  unsettle: "thread.settle",
+  "regenerate-title": "thread.regenerateTitle",
+};
 
 export type DraftActionMenuId =
   | "copy"

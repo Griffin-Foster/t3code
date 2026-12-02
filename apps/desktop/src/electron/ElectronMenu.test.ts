@@ -43,3 +43,47 @@ describe("ElectronMenu", () => {
     }).pipe(Effect.provideService(HostProcess.Platform, "win32")),
   );
 });
+
+describe("shortcutToAccelerator", () => {
+  const shortcut = (
+    key: string,
+    mods: Partial<Record<"meta" | "ctrl" | "shift" | "alt" | "mod", boolean>>,
+  ) => ({
+    key,
+    metaKey: mods.meta === true,
+    ctrlKey: mods.ctrl === true,
+    shiftKey: mods.shift === true,
+    altKey: mods.alt === true,
+    modKey: mods.mod === true,
+  });
+
+  it("uses Command for mod on macOS and Ctrl elsewhere", () => {
+    assert.strictEqual(
+      ElectronMenu.shortcutToAccelerator(shortcut("s", { mod: true, shift: true }), "darwin"),
+      "Shift+Command+S",
+    );
+    assert.strictEqual(
+      ElectronMenu.shortcutToAccelerator(shortcut("s", { mod: true, shift: true }), "linux"),
+      "Ctrl+Shift+S",
+    );
+  });
+
+  it("names special keys the way Electron expects", () => {
+    assert.strictEqual(
+      ElectronMenu.shortcutToAccelerator(shortcut("arrowup", { alt: true }), "darwin"),
+      "Alt+Up",
+    );
+    assert.strictEqual(
+      ElectronMenu.shortcutToAccelerator(shortcut(" ", { ctrl: true }), "darwin"),
+      "Ctrl+Space",
+    );
+    assert.strictEqual(ElectronMenu.shortcutToAccelerator(shortcut("f5", {}), "darwin"), "F5");
+  });
+
+  it("skips keys a native menu can't show", () => {
+    assert.strictEqual(
+      ElectronMenu.shortcutToAccelerator(shortcut("é", { mod: true }), "darwin"),
+      null,
+    );
+  });
+});

@@ -1,4 +1,4 @@
-import type { ContextMenuItem, ContextMenuSource } from "@t3tools/contracts";
+import type { ContextMenuItem, ContextMenuSource, KeybindingShortcut } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -86,6 +86,7 @@ function normalizeContextMenuItems(source: readonly ContextMenuItem[]): ContextM
       ...(sourceItem.separatorBefore === true ? { separatorBefore: true } : {}),
       ...(typeof sourceItem.checked === "boolean" ? { checked: sourceItem.checked } : {}),
       ...(typeof sourceItem.iconImage === "string" ? { iconImage: sourceItem.iconImage } : {}),
+      ...(sourceItem.shortcut ? { shortcut: sourceItem.shortcut } : {}),
     };
 
     if (sourceItem.children) {
@@ -100,6 +101,50 @@ function normalizeContextMenuItems(source: readonly ContextMenuItem[]): ContextM
   }
 
   return normalizedItems;
+}
+
+const ACCELERATOR_KEYS: Readonly<Record<string, string>> = {
+  " ": "Space",
+  "+": "Plus",
+  escape: "Esc",
+  enter: "Enter",
+  tab: "Tab",
+  backspace: "Backspace",
+  delete: "Delete",
+  home: "Home",
+  end: "End",
+  pageup: "PageUp",
+  pagedown: "PageDown",
+  arrowup: "Up",
+  arrowdown: "Down",
+  arrowleft: "Left",
+  arrowright: "Right",
+};
+
+/**
+ * g3code: turns an app shortcut into an Electron accelerator so native menus show it at the end
+ * of the row. Returns null for keys Electron can't display.
+ */
+export function shortcutToAccelerator(
+  shortcut: KeybindingShortcut,
+  platform: NodeJS.Platform,
+): string | null {
+  const raw = shortcut.key.toLowerCase();
+  const key =
+    ACCELERATOR_KEYS[raw] ??
+    (/^f([1-9]|1[0-9]|2[0-4])$/.test(raw)
+      ? raw.toUpperCase()
+      : raw.length === 1 && /[\x21-\x7e]/.test(raw)
+        ? raw.toUpperCase()
+        : null);
+  if (key === null) return null;
+  const mac = platform === "darwin";
+  const parts: string[] = [];
+  if (shortcut.ctrlKey || (shortcut.modKey && !mac)) parts.push("Ctrl");
+  if (shortcut.altKey) parts.push("Alt");
+  if (shortcut.shiftKey) parts.push("Shift");
+  if (shortcut.metaKey || (shortcut.modKey && mac)) parts.push(mac ? "Command" : "Super");
+  return [...parts, key].join("+");
 }
 
 // popup() takes window points; renderer CSS coordinates must account for page zoom.
@@ -186,6 +231,12 @@ export const make = Effect.gen(function* () {
         enabled: !item.disabled,
         ...(typeof item.checked === "boolean" ? { type: "checkbox", checked: item.checked } : {}),
       };
+      const accelerator = item.shortcut ? shortcutToAccelerator(item.shortcut, platform) : null;
+      if (accelerator !== null && !(item.children && item.children.length > 0)) {
+        // Display only: the renderer's keybindings already handle the keys.
+        itemOption.accelerator = accelerator;
+        itemOption.registerAccelerator = false;
+      }
       if (item.children && item.children.length > 0) {
         itemOption.submenu = buildTemplate(item.children, complete);
       } else {

@@ -2,6 +2,7 @@ import type { ContextMenuItem, ContextMenuSource } from "@t3tools/contracts";
 import { msg } from "gt-react";
 
 import { m } from "./i18n/messages";
+import { formatShortcutLabel } from "./keybindings";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -486,6 +487,16 @@ export function showContextMenuFallback<T extends string>(
         label.className = "min-w-0 flex-1 truncate";
         label.textContent = item.label;
         button.appendChild(label);
+
+        if (item.shortcut && !hasChildren) {
+          // g3code: the item's keyboard shortcut, at the end of the row like native menus.
+          const shortcut = document.createElement("kbd");
+          shortcut.className = "ms-auto shrink-0 ps-4 font-sans text-muted-foreground text-xs";
+          shortcut.style.cssText =
+            "margin-inline-start:auto;flex-shrink:0;padding-inline-start:1rem;color:var(--contrast-muted-foreground);font-family:inherit;font-size:0.75rem;";
+          shortcut.textContent = formatShortcutLabel(item.shortcut);
+          button.appendChild(shortcut);
+        }
 
         if (item.detail) {
           // The comma gives screen readers a pause between label and detail.
