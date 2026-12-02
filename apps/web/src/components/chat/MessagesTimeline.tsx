@@ -167,6 +167,9 @@ import { useClientSettings } from "../../hooks/useSettings";
 import { useAtomValue } from "@effect/atom-react";
 import { serverEnvironment } from "../../state/server";
 
+// g3code: how far the minimap's lines sit from the chat's left edge.
+const G3_MINIMAP_STRIP_LEFT = 12;
+
 function timelineListStateFor(identity: string): {
   readonly identity: string;
   readonly rememberedPosition: RememberedTimelinePosition | undefined;
@@ -1271,7 +1274,18 @@ const ConversationTimeline = memo(function ConversationTimeline({
     setMinimapHasPersistentGutter((current) =>
       current === nextHasPersistentGutter ? current : nextHasPersistentGutter,
     );
-    const nextHitStrip = resolveTimelineMinimapHitStrip(sideGutter);
+    // g3code: the lines sit near the chat's left edge, but stay clear of the sidebar's
+    // restore handle, which floats at the window's left edge while the sidebar is hidden.
+    const restoreEdge = document.querySelector('[data-slot="sidebar-restore-edge"]');
+    const restoreEdgeReach = restoreEdge
+      ? Math.ceil(
+          restoreEdge.getBoundingClientRect().right - viewportElement.getBoundingClientRect().left,
+        ) + 8
+      : 0;
+    const nextHitStrip = resolveTimelineMinimapHitStrip(
+      sideGutter,
+      Math.max(G3_MINIMAP_STRIP_LEFT, restoreEdgeReach),
+    );
     setMinimapHitStrip((current) =>
       current.left === nextHitStrip.left && current.width === nextHitStrip.width
         ? current
