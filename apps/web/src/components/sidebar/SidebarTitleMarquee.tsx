@@ -4,7 +4,8 @@ import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 
 // Scroll speed while revealing a long title, and the wait before it starts (in the class names), like ChatGPT's sidebar.
-const SCROLL_PX_PER_SECOND = 60;
+// Eases in and out, so the average speed is a bit lower than a linear glide would need.
+const SCROLL_PX_PER_SECOND = 50;
 const MIN_SCROLL_MS = 600;
 
 /**
@@ -52,7 +53,7 @@ export function SidebarTitleMarquee({ text }: { readonly text: string }) {
         className={cn(
           "inline-block",
           overflowing &&
-            "transition-transform duration-200 ease-out group-hover/sidebar-row:translate-x-(--g3-marquee-shift) group-hover/sidebar-row:delay-600 group-hover/sidebar-row:duration-(--g3-marquee-duration) group-hover/sidebar-row:ease-linear motion-reduce:transition-none",
+            "transition-transform duration-200 ease-out group-hover/sidebar-row:translate-x-(--g3-marquee-shift) group-hover/sidebar-row:delay-600 group-hover/sidebar-row:duration-(--g3-marquee-duration) group-hover/sidebar-row:ease-in-out motion-reduce:transition-none",
         )}
       >
         {text}
