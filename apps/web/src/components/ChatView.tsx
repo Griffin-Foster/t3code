@@ -1227,6 +1227,9 @@ export default function ChatView(props: ChatViewProps) {
     chatTabAvailable: !embedded && rightPanelOpen && !shouldUsePlanSidebarSheet,
     activeSurfaceId: renderedRightPanelSurface?.id ?? null,
     surfaceIds: renderedRightPanelSurfaces.map((surface) => surface.id),
+    browserSurfaceIds: renderedRightPanelSurfaces
+      .filter((surface) => surface.kind === "preview")
+      .map((surface) => surface.id),
     onEnterTabbedLayout: () => {
       if (!activeThreadRef) return;
       const store = useRightPanelStore.getState();
