@@ -241,6 +241,7 @@ export function useMaximizedChatLayout({
   chatTabAvailable,
   activeSurfaceId,
   surfaceIds,
+  browserSurfaceIds,
   onEnterTabbedLayout,
   onMaximize,
   onNewTab,
@@ -256,6 +257,8 @@ export function useMaximizedChatLayout({
   readonly chatTabAvailable: boolean;
   readonly activeSurfaceId: string | null;
   readonly surfaceIds: readonly string[];
+  /** The panel's browser tabs, in tab bar order. */
+  readonly browserSurfaceIds: readonly string[];
   /** Opens and maximizes the thread's right panel, which holds the tab bar. */
   readonly onEnterTabbedLayout: () => void;
   readonly onMaximize: () => void;
@@ -265,6 +268,7 @@ export function useMaximizedChatLayout({
 }): MaximizedChatLayout {
   const gt = useGT();
   const mode = useMaximizedChatStore((state) => state.mode);
+  const setMode = useMaximizedChatStore((state) => state.setMode);
   const storedSidebarWidth = useMaximizedChatStore((state) => state.sidebarWidth);
   const storedFloatingRect = useMaximizedChatStore((state) => state.floatingRect);
   const floatingAnchor = useMaximizedChatStore((state) => state.floatingAnchor);
@@ -732,7 +736,25 @@ export function useMaximizedChatLayout({
     ...column,
     tabbed,
     chatTab,
-    viewControl: maximized ? <ChatSidePanelToggle /> : null,
+    viewControl: maximized ? (
+      <ChatSidePanelToggle
+        // On the Chat tab, the toggle brings up the browser with the chat docked beside it.
+        onOpenBeside={
+          chatTabActive
+            ? () => {
+                setMode("sidebar");
+                const browserSurfaceId = browserSurfaceIds.at(-1);
+                if (browserSurfaceId === undefined) {
+                  onNewTab();
+                  return;
+                }
+                onActivateSurface(browserSurfaceId);
+                setChatTabSelected(false);
+              }
+            : undefined
+        }
+      />
+    ) : null,
     rootClassName: chatTabActive ? CHAT_TAB_ROOT_CLASSES : undefined,
   };
 }
@@ -741,7 +763,12 @@ export function useMaximizedChatLayout({
  * Docks the chat on the right of the panel (on) or floats it as a card (off), like the Codex
  * app's side panel toggle.
  */
-const ChatSidePanelToggle = memo(function ChatSidePanelToggle() {
+const ChatSidePanelToggle = memo(function ChatSidePanelToggle({
+  onOpenBeside,
+}: {
+  /** Set on the Chat tab, where the chat fills the panel: opens a browser tab beside it. */
+  readonly onOpenBeside: (() => void) | undefined;
+}) {
   const gt = useGT();
   const mode = useMaximizedChatStore((state) => state.mode);
   const setMode = useMaximizedChatStore((state) => state.setMode);
@@ -752,8 +779,11 @@ const ChatSidePanelToggle = memo(function ChatSidePanelToggle() {
         render={
           <Toggle
             className="shrink-0 [-webkit-app-region:no-drag]"
-            pressed={mode === "sidebar"}
-            onPressedChange={(pressed) => setMode(pressed ? "sidebar" : "floating")}
+            pressed={onOpenBeside === undefined && mode === "sidebar"}
+            onPressedChange={(pressed) => {
+              if (onOpenBeside) onOpenBeside();
+              else setMode(pressed ? "sidebar" : "floating");
+            }}
             aria-label={label}
             variant="ghost"
             size="sm"
