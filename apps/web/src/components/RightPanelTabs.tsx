@@ -65,6 +65,7 @@ import {
   Volume2Icon,
   VolumeOffIcon,
   WorkflowIcon,
+  XIcon,
 } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -110,7 +111,6 @@ import {
 } from "~/components/ui/menu";
 import { useBrowserDefaults } from "~/browser/browserDefaults";
 import { ScrollArea } from "~/components/ui/scroll-area";
-import { PanelTabCloseButton } from "~/components/ui/panel-tab-close-button";
 import { faviconUrlForOrigin } from "@t3tools/shared/favicon";
 import { useTheme } from "~/hooks/useTheme";
 import { useDeviceState } from "~/state/device";
@@ -1152,7 +1152,8 @@ function RightPanelTab(
   const tabActivityState = sideChatState ?? subagentsTabState;
   const content = (
     <>
-      <PanelTabCloseButton label={gt`Close ${{ title }}`} onClick={() => onClose(surface)}>
+      {/* g3code: the icon stays put; the close button sits at the end of the tab instead. */}
+      <span className="relative flex size-4 shrink-0 items-center justify-center">
         <SurfaceIcon
           surface={surface}
           previewUrl={props.previewUrl}
@@ -1168,7 +1169,7 @@ function RightPanelTab(
             aria-hidden
           />
         ) : null}
-      </PanelTabCloseButton>
+      </span>
       {audio === "none" || !audioRuntimeTabId ? null : (
         <SharedTooltipTrigger
           render={
@@ -1260,6 +1261,14 @@ function RightPanelTab(
           }
         />
       )}
+      <button
+        type="button"
+        className="ml-0.5 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm opacity-0 transition-opacity duration-150 group-hover/tab:opacity-100 group-data-[active-tab=true]/tab:opacity-100 hover:bg-muted focus-visible:opacity-100"
+        aria-label={gt`Close ${{ title }}`}
+        onClick={() => onClose(surface)}
+      >
+        <XIcon className="size-3" />
+      </button>
     </>
   );
   return (
@@ -1277,7 +1286,7 @@ function RightPanelTab(
       ref={setNodeRef}
       style={{ transform: translation, transition }}
       className={cn(
-        "cursor-pointer group/tab relative isolate flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-md pr-2 pl-1.5 text-xs",
+        "cursor-pointer group/tab relative isolate flex h-6 max-w-36 shrink-0 items-center gap-0.5 rounded-md pr-1 pl-1.5 text-xs",
         props.ownsDesktopTitleBar && "[-webkit-app-region:no-drag]",
         props.active
           ? "bg-accent text-foreground"

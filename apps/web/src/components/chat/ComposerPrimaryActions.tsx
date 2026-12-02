@@ -10,13 +10,13 @@ import { msg, useGT, useMessages } from "gt-react";
 import {
   CheckIcon,
   ChevronLeftIcon,
-  Minimize2Icon,
   PlayIcon,
   CornerUpRightIcon,
   ListPlusIcon,
 } from "lucide-react";
 import { useEnvironmentIdentificationMode } from "~/hooks/useSettings";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
+import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import type { MessageResolver } from "~/i18n/messages";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { cn, isMacPlatform } from "~/lib/utils";
@@ -26,6 +26,7 @@ import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { ComposerContextMeter } from "./ComposerContextMeter";
 import {
   alternateComposerDispatchAction,
   resolveComposerDispatchMode,
@@ -69,6 +70,8 @@ interface ComposerPrimaryActionsProps {
   onPreviousPendingQuestion: () => void;
   onInterrupt: () => void;
   compactBeforeSendTokens?: number | null;
+  /** g3code: the thread's context window usage, for the context meter. */
+  contextWindow?: ContextWindowSnapshot | null;
   hideCompactToggle?: boolean;
   keepFullHistory?: boolean;
   onToggleKeepFullHistory?: () => void;
@@ -275,6 +278,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   onPreviousPendingQuestion,
   onInterrupt,
   compactBeforeSendTokens = null,
+  contextWindow = null,
   hideCompactToggle = false,
   keepFullHistory = false,
   onToggleKeepFullHistory,
@@ -513,7 +517,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
       <TooltipPopup>{submitTooltip}</TooltipPopup>
     </Tooltip>
   );
-  if (compactTokens === null || hideCompactToggle) {
+  if ((compactTokens === null && contextWindow === null) || hideCompactToggle) {
     return withStopButton(
       <>
         {children}
@@ -524,39 +528,14 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
 
   return withStopButton(
     <div data-chat-composer-compact-send="true" className="flex items-center gap-2">
-      <SharedTooltipTrigger
-        render={
-          <button
-            type="button"
-            className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-(--control-radius) px-2 font-medium text-base text-foreground/80 tabular-nums outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 sm:text-sm aria-pressed:bg-accent/60 aria-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:text-muted-foreground"
-            {...pointerFocusProps}
-            aria-pressed={!keepFullHistory}
-            aria-label={gt`Compact ${{ tokens: compactTokens }} tokens of history before sending`}
-            disabled={!canOperateThread}
-            onClick={onToggleKeepFullHistory}
-          />
-        }
-        label={
-          <>
-            <div>
-              {keepFullHistory
-                ? gt`Next send keeps all ${{ tokens: compactTokens }} tokens.`
-                : gt`Next send compacts ${{ tokens: compactTokens }} tokens first.`}
-            </div>
-            <div>
-              {keepFullHistory ? gt`Click to compact first` : gt`Click to keep full history`}
-            </div>
-          </>
-        }
-      >
-        <Minimize2Icon aria-hidden="true" />
-        <span className="@max-[480px]/composer-surface:hidden">
-          {keepFullHistory
-            ? gt({ context: "keep full history instead of compacting" })`Keep`
-            : gt({ context: "verb, compact history before sending" })`Compact`}
-        </span>
-        <span className="text-muted-foreground">{compactTokens}</span>
-      </SharedTooltipTrigger>
+      <ComposerContextMeter
+        contextWindow={contextWindow}
+        compactTokens={compactTokens}
+        keepFullHistory={keepFullHistory}
+        disabled={!canOperateThread}
+        onPointerDown={pointerFocusProps?.onPointerDown}
+        onToggleKeepFullHistory={onToggleKeepFullHistory ?? (() => undefined)}
+      />
       {children}
       {submit}
     </div>,
