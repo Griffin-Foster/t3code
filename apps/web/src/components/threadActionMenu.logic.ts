@@ -255,6 +255,11 @@ export const THREAD_ACTION_SHORTCUTS: Partial<Record<ThreadActionMenuId, Keybind
   "regenerate-title": "thread.regenerateTitle",
 };
 
+export const THREAD_ACTION_SHORTCUT_COMMANDS = {
+  ...THREAD_ACTION_SHORTCUTS,
+  find: "chat.find",
+} satisfies Partial<Record<ThreadActionMenuId, KeybindingCommand>>;
+
 function withShortcutDetails(
   items: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>>,
   shortcutLabel: ThreadActionMenuState["shortcutLabel"],
