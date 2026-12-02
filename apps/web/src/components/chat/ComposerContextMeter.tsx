@@ -5,8 +5,10 @@ import type { PointerEventHandler } from "react";
 
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { cn } from "~/lib/utils";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
+// Faster than the app's shared tooltips (600ms): this one is the only way to read the numbers.
+const TOOLTIP_DELAY_MS = 100;
 const RING_SIZE = 24;
 const RING_STROKE = 2;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
@@ -63,107 +65,151 @@ export function ComposerContextMeter({
         : gt("Context window");
 
   return (
-    <SharedTooltipTrigger
-      render={
-        <button
-          type="button"
-          data-g3-context-meter
-          data-level={level}
-          className={cn(
-            "relative flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-            offersCompaction
-              ? "cursor-pointer hover:bg-accent hover:text-foreground"
-              : "cursor-default",
-            compactsNext && "bg-accent/60 text-foreground",
-            "disabled:pointer-events-none disabled:opacity-64",
-          )}
-          onPointerDown={onPointerDown}
-          aria-label={
-            offersCompaction
-              ? gt("Compact {tokens} tokens of history before sending", { tokens: compactTokens })
-              : ariaLabel
-          }
-          aria-pressed={offersCompaction ? compactsNext : undefined}
-          disabled={offersCompaction && disabled}
-          onClick={offersCompaction ? onToggleKeepFullHistory : undefined}
-        />
-      }
-      label={
-        <div className="flex flex-col gap-0.5">
-          <div className="font-medium">
-            {percent !== null
-              ? gt("Context window: {percent}% full", { percent })
-              : gt("Context window")}
-          </div>
-          {usedLabel !== null ? (
-            <div className="text-muted-foreground">
-              {maxLabel !== null
-                ? gt("{used} of {max} tokens used", { used: usedLabel, max: maxLabel })
-                : gt("{used} tokens used", { used: usedLabel })}
-            </div>
-          ) : null}
-          {contextWindow?.autoCompactThreshold != null ? (
-            <div className="text-muted-foreground">
-              {gt("Compacts automatically at about {tokens} tokens", {
-                tokens: formatContextWindowTokens(contextWindow.autoCompactThreshold),
-              })}
-            </div>
-          ) : null}
-          {offersCompaction ? (
-            <>
-              <div className="mt-1">
-                {compactsNext
-                  ? gt("Next send compacts {tokens} tokens first.", { tokens: compactTokens })
-                  : gt("Next send keeps all {tokens} tokens.", { tokens: compactTokens })}
-              </div>
-              <div className="text-muted-foreground">
-                {compactsNext ? gt("Click to keep full history") : gt("Click to compact first")}
-              </div>
-            </>
-          ) : null}
-        </div>
-      }
-    >
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0.5 -rotate-90"
-        width={RING_SIZE}
-        height={RING_SIZE}
-        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+    <Tooltip>
+      <TooltipTrigger
+        delay={TOOLTIP_DELAY_MS}
+        closeDelay={0}
+        render={
+          <button
+            type="button"
+            data-g3-context-meter
+            data-level={level}
+            className={cn(
+              "relative flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              offersCompaction
+                ? "cursor-pointer hover:bg-accent hover:text-foreground"
+                : "cursor-default",
+              compactsNext && "bg-accent/60 text-foreground",
+              "disabled:pointer-events-none disabled:opacity-64",
+            )}
+            onPointerDown={onPointerDown}
+            aria-label={
+              offersCompaction
+                ? gt("Compact {tokens} tokens of history before sending", { tokens: compactTokens })
+                : ariaLabel
+            }
+            aria-pressed={offersCompaction ? compactsNext : undefined}
+            disabled={offersCompaction && disabled}
+            onClick={offersCompaction ? onToggleKeepFullHistory : undefined}
+          />
+        }
       >
-        <circle
-          cx={RING_SIZE / 2}
-          cy={RING_SIZE / 2}
-          r={RING_RADIUS}
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity={0.2}
-          strokeWidth={RING_STROKE}
-        />
-        {fraction !== null ? (
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0.5 -rotate-90"
+          width={RING_SIZE}
+          height={RING_SIZE}
+          viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+        >
           <circle
-            data-g3-context-meter-progress
             cx={RING_SIZE / 2}
             cy={RING_SIZE / 2}
             r={RING_RADIUS}
             fill="none"
             stroke="currentColor"
+            strokeOpacity={0.2}
             strokeWidth={RING_STROKE}
-            strokeLinecap="round"
-            strokeDasharray={RING_CIRCUMFERENCE}
-            strokeDashoffset={RING_CIRCUMFERENCE * (1 - fraction)}
-            className={cn(
-              "transition-[stroke-dashoffset] duration-300 ease-out",
-              level === "high"
-                ? "text-destructive"
-                : level === "warn"
-                  ? "text-warning"
-                  : "text-foreground/70",
-            )}
           />
-        ) : null}
-      </svg>
-      <Minimize2Icon aria-hidden="true" className="pointer-events-none size-3" />
-    </SharedTooltipTrigger>
+          {fraction !== null ? (
+            <circle
+              data-g3-context-meter-progress
+              cx={RING_SIZE / 2}
+              cy={RING_SIZE / 2}
+              r={RING_RADIUS}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={RING_STROKE}
+              strokeLinecap="round"
+              strokeDasharray={RING_CIRCUMFERENCE}
+              strokeDashoffset={RING_CIRCUMFERENCE * (1 - fraction)}
+              className={cn(
+                "transition-[stroke-dashoffset] duration-300 ease-out",
+                level === "high"
+                  ? "text-destructive"
+                  : level === "warn"
+                    ? "text-warning"
+                    : "text-foreground/70",
+              )}
+            />
+          ) : null}
+        </svg>
+        <Minimize2Icon aria-hidden="true" className="pointer-events-none size-3" />
+      </TooltipTrigger>
+      <TooltipPopup side="top" sideOffset={8} className="w-64">
+        <div className="flex flex-col gap-2 py-1">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="font-medium text-foreground">{gt("Context window")}</span>
+            {percent !== null ? (
+              <span
+                className={cn(
+                  "font-medium tabular-nums",
+                  level === "high"
+                    ? "text-destructive-foreground"
+                    : level === "warn"
+                      ? "text-warning-foreground"
+                      : "text-foreground",
+                )}
+              >
+                {gt("{percent}%", { percent })}
+              </span>
+            ) : null}
+          </div>
+          {fraction !== null ? (
+            <div className="h-1 overflow-hidden rounded-full bg-foreground/10" aria-hidden="true">
+              <div
+                className={cn(
+                  "h-full rounded-full",
+                  level === "high"
+                    ? "bg-destructive"
+                    : level === "warn"
+                      ? "bg-warning"
+                      : "bg-foreground/70",
+                )}
+                style={{ width: `${Math.max(2, fraction * 100)}%` }}
+              />
+            </div>
+          ) : null}
+          {usedLabel !== null ? (
+            <div className="flex items-baseline justify-between gap-3 text-muted-foreground tabular-nums">
+              <span>
+                {maxLabel !== null
+                  ? gt("{used} / {max} tokens", { used: usedLabel, max: maxLabel })
+                  : gt("{used} tokens", { used: usedLabel })}
+              </span>
+              {contextWindow?.autoCompactThreshold != null ? (
+                <span>
+                  {gt("Auto-compacts at {tokens}", {
+                    tokens: formatContextWindowTokens(contextWindow.autoCompactThreshold),
+                  })}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          {offersCompaction ? (
+            <div className="-mx-2 mt-0.5 border-t border-border/60 px-2 pt-2">
+              <div className="flex items-start gap-2">
+                <Minimize2Icon
+                  aria-hidden="true"
+                  className={cn(
+                    "mt-0.5 size-3.5 shrink-0",
+                    compactsNext ? "text-foreground" : "text-muted-foreground",
+                  )}
+                />
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-foreground">
+                    {compactsNext
+                      ? gt("Compacts {tokens} before your next message", { tokens: compactTokens })
+                      : gt("Keeps all {tokens} on your next message", { tokens: compactTokens })}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {compactsNext ? gt("Click to keep full history") : gt("Click to compact first")}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </TooltipPopup>
+    </Tooltip>
   );
 }
