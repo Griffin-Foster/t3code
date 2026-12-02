@@ -473,20 +473,21 @@ const TIMELINE_MINIMAP_HIT_STRIP_LEFT = 32;
 const TIMELINE_MINIMAP_HIT_STRIP_MAX_WIDTH = 40;
 const TIMELINE_MINIMAP_NAVIGATION_REACH = 14;
 
-export function resolveTimelineMinimapHitStrip(measuredSideGutter: number) {
+export function resolveTimelineMinimapHitStrip(
+  measuredSideGutter: number,
+  // g3code: lets the lines sit closer to the edge when nothing else needs that space.
+  stripLeft: number = TIMELINE_MINIMAP_HIT_STRIP_LEFT,
+) {
   const sideGutter = Number.isFinite(measuredSideGutter)
     ? Math.max(0, Math.floor(measuredSideGutter))
     : 0;
-  if (sideGutter < TIMELINE_MINIMAP_HIT_STRIP_LEFT + TIMELINE_MINIMAP_NAVIGATION_REACH) {
+  if (sideGutter < stripLeft + TIMELINE_MINIMAP_NAVIGATION_REACH) {
     // Keep a hover target in the gutter, to the left of the sidebar restore handle.
     return { left: 0, width: Math.min(8, sideGutter) };
   }
   return {
-    left: TIMELINE_MINIMAP_HIT_STRIP_LEFT,
-    width: Math.min(
-      TIMELINE_MINIMAP_HIT_STRIP_MAX_WIDTH,
-      sideGutter - TIMELINE_MINIMAP_HIT_STRIP_LEFT,
-    ),
+    left: stripLeft,
+    width: Math.min(TIMELINE_MINIMAP_HIT_STRIP_MAX_WIDTH, sideGutter - stripLeft),
   };
 }
 

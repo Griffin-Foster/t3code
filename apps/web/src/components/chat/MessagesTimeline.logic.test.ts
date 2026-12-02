@@ -55,6 +55,16 @@ describe("resolveTimelineMinimapHitStrip", () => {
   });
 });
 
+describe("resolveTimelineMinimapHitStrip with a custom left", () => {
+  it.each([
+    { gutter: 256, left: 12, width: 40 },
+    { gutter: 30, left: 12, width: 18 },
+    { gutter: 20, left: 0, width: 8 },
+  ])("puts the strip at 12 px in a $gutter px gutter", ({ gutter, left, width }) => {
+    expect(resolveTimelineMinimapHitStrip(gutter, 12)).toEqual({ left, width });
+  });
+});
+
 describe("resolveAssistantMessageCopyState", () => {
   it("copies the rendered representation of Codex directives", () => {
     expect(
