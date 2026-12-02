@@ -4,9 +4,11 @@ import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 
 // Scroll speed while revealing a long title, and the wait before it starts (in the class names), like ChatGPT's sidebar.
-// Eases in and out, so the average speed is a bit lower than a linear glide would need.
-const SCROLL_PX_PER_SECOND = 50;
-const MIN_SCROLL_MS = 600;
+// Average speed; the curve starts gently and spends its last stretch slowing down.
+const SCROLL_PX_PER_SECOND = 40;
+const MIN_SCROLL_MS = 900;
+// A soft start and a long, gradual slow-down at the end.
+const SCROLL_EASING = "cubic-bezier(0.3, 0.05, 0.1, 1)";
 
 /**
  * g3code: a sidebar title that fades out at its end instead of showing "…" when it's too long,
@@ -33,6 +35,7 @@ export function SidebarTitleMarquee({ text }: { readonly text: string }) {
   const style = overflowing
     ? ({
         "--g3-marquee-shift": `-${overflow}px`,
+        "--g3-marquee-ease": SCROLL_EASING,
         "--g3-marquee-duration": `${Math.max(MIN_SCROLL_MS, (overflow / SCROLL_PX_PER_SECOND) * 1000)}ms`,
       } as CSSProperties)
     : undefined;
@@ -53,7 +56,7 @@ export function SidebarTitleMarquee({ text }: { readonly text: string }) {
         className={cn(
           "inline-block",
           overflowing &&
-            "transition-transform duration-200 ease-out group-hover/sidebar-row:translate-x-(--g3-marquee-shift) group-hover/sidebar-row:delay-600 group-hover/sidebar-row:duration-(--g3-marquee-duration) group-hover/sidebar-row:ease-in-out motion-reduce:transition-none",
+            "transition-transform duration-200 ease-out group-hover/sidebar-row:translate-x-(--g3-marquee-shift) group-hover/sidebar-row:delay-600 group-hover/sidebar-row:duration-(--g3-marquee-duration) group-hover/sidebar-row:ease-(--g3-marquee-ease) motion-reduce:transition-none",
         )}
       >
         {text}
