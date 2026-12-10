@@ -225,14 +225,107 @@ const applyCodexDark = (element: HTMLElement): void => {
   }
 };
 
-const ICON_SLIDERS =
-  '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3.5 6.5h7M14.5 6.5h2M3.5 13.5h2M9.5 13.5h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12.5" cy="6.5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.5" cy="13.5" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-const ICON_ARROW_UP =
-  '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 15.5v-11M5 9.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ICON_SPINNER =
-  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" class="animate-spin"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const ICON_TRASH =
-  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+const ICON_SLIDERS = (): SVGElement =>
+  createSvg(document, [
+    "svg",
+    { viewBox: "0 0 20 20", width: "18", height: "18", "aria-hidden": "true" },
+    [
+      [
+        "path",
+        {
+          d: "M3.5 6.5h7M14.5 6.5h2M3.5 13.5h2M9.5 13.5h7",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": "1.6",
+          "stroke-linecap": "round",
+        },
+      ],
+      [
+        "circle",
+        {
+          cx: "12.5",
+          cy: "6.5",
+          r: "2",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": "1.6",
+        },
+      ],
+      [
+        "circle",
+        {
+          cx: "7.5",
+          cy: "13.5",
+          r: "2",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": "1.6",
+        },
+      ],
+    ],
+  ]);
+const ICON_ARROW_UP = (): SVGElement =>
+  createSvg(document, [
+    "svg",
+    { viewBox: "0 0 20 20", width: "18", height: "18", "aria-hidden": "true" },
+    [
+      [
+        "path",
+        {
+          d: "M10 15.5v-11M5 9.5l5-5 5 5",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": "1.8",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+        },
+      ],
+    ],
+  ]);
+const ICON_SPINNER = (): SVGElement =>
+  createSvg(document, [
+    "svg",
+    {
+      viewBox: "0 0 24 24",
+      width: "16",
+      height: "16",
+      "aria-hidden": "true",
+      class: "animate-spin",
+    },
+    [
+      [
+        "path",
+        {
+          d: "M12 3a9 9 0 1 0 9 9",
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": "2",
+          "stroke-linecap": "round",
+        },
+      ],
+    ],
+  ]);
+const ICON_TRASH = (): SVGElement =>
+  createSvg(document, [
+    "svg",
+    {
+      viewBox: "0 0 24 24",
+      width: "18",
+      height: "18",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.8",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "aria-hidden": "true",
+    },
+    [
+      [
+        "path",
+        { d: "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" },
+      ],
+    ],
+  ]);
 
 const reportHumanPointerInput = (event: PointerEvent): void => {
   if (!event.isTrusted) return;
@@ -841,7 +934,7 @@ function startAnnotation(
   adjust.className +=
     " h-9 w-9 shrink-0 rounded-full p-0 text-muted-foreground hover:bg-accent hover:text-accent-foreground";
   adjust.classList.remove("rounded-md");
-  adjust.innerHTML = ICON_SLIDERS;
+  adjust.replaceChildren(ICON_SLIDERS());
   composerRow.appendChild(adjust);
 
   const comment = document.createElement("textarea");
@@ -1148,7 +1241,7 @@ function startAnnotation(
 
   const submit = createButton("", "Attach annotation and screenshot (Enter)");
   submit.setAttribute("aria-label", "Attach annotation");
-  submit.innerHTML = ICON_ARROW_UP;
+  submit.replaceChildren(ICON_ARROW_UP());
   const updateSendHint = () => {
     submit.title = sendEnabled
       ? "Attach annotation and screenshot (Enter). Send with Cmd/Ctrl+Enter."
@@ -1814,7 +1907,7 @@ function startAnnotation(
   const markerEditorIcon = document.createElement("span");
   markerEditorIcon.className =
     "flex h-9 w-9 shrink-0 items-center justify-center text-muted-foreground";
-  markerEditorIcon.innerHTML = ICON_SLIDERS;
+  markerEditorIcon.replaceChildren(ICON_SLIDERS());
   const markerComment = document.createElement("textarea");
   markerComment.rows = 1;
   markerComment.placeholder = "Add a comment…";
@@ -1826,7 +1919,7 @@ function startAnnotation(
   markerEditorActions.className = "flex items-center gap-2";
   const markerDelete = createButton("", "Delete annotation");
   markerDelete.setAttribute("aria-label", "Delete annotation");
-  markerDelete.innerHTML = ICON_TRASH;
+  markerDelete.replaceChildren(ICON_TRASH());
   markerDelete.className += " h-9 w-9 rounded-full p-0 text-muted-foreground hover:text-foreground";
   markerDelete.classList.remove("rounded-md");
   const markerSpacer = document.createElement("span");
@@ -2312,7 +2405,7 @@ function startAnnotation(
       return;
     pendingCapture = true;
     submit.disabled = true;
-    submit.innerHTML = ICON_SPINNER;
+    submit.replaceChildren(ICON_SPINNER());
     // Snapshot the submitted comment before context lookup lets the user edit it.
     const submittedComment = comment.value.trim();
     const submittedRegions = [...regions];

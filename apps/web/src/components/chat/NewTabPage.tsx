@@ -88,10 +88,10 @@ export function NewTabPage({
     icon: LucideIcon;
     run?: (() => void) | undefined;
   }> = [
-    { key: "terminal", label: gt("Terminal"), icon: TerminalSquare, run: actions.terminal },
-    { key: "files", label: gt("Files"), icon: Files, run: actions.files },
-    { key: "diff", label: gt("Diff"), icon: FileDiff, run: actions.diff },
-    { key: "side-chat", label: gt("Side chat"), icon: MessagesSquare, run: actions.sideChat },
+    { key: "terminal", label: gt`Terminal`, icon: TerminalSquare, run: actions.terminal },
+    { key: "files", label: gt`Files`, icon: Files, run: actions.files },
+    { key: "diff", label: gt`Diff`, icon: FileDiff, run: actions.diff },
+    { key: "side-chat", label: gt`Side chat`, icon: MessagesSquare, run: actions.sideChat },
   ];
   const availableNewItems = newItems.filter((item) => item.run !== undefined);
 
@@ -100,11 +100,11 @@ export function NewTabPage({
     ...servers.map((server) => ({
       url: server.requestedUrl,
       title: server.processName || `${server.host}:${server.port}`,
-      kind: gt("Local server"),
+      kind: gt`Local server`,
     })),
     ...recentEntries
       .filter((entry) => parseUrl(entry.url) !== null)
-      .map((entry) => ({ url: entry.url, title: entry.title || entry.url, kind: gt("Website") })),
+      .map((entry) => ({ url: entry.url, title: entry.title || entry.url, kind: gt`Website` })),
   ]
     .filter((item) => (seen.has(item.url) ? false : (seen.add(item.url), true)))
     .slice(0, 8);
@@ -131,8 +131,8 @@ export function NewTabPage({
               ref={inputRef}
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              aria-label={gt("Search the web or enter a URL")}
-              placeholder={gt("Search the web or enter a URL")}
+              aria-label={gt`Search the web or enter a URL`}
+              placeholder={gt`Search the web or enter a URL`}
               className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
               autoComplete="off"
               spellCheck={false}
@@ -142,7 +142,7 @@ export function NewTabPage({
 
         {availableNewItems.length > 0 ? (
           <section className="flex flex-col gap-3">
-            <h2 className="text-xs font-medium text-muted-foreground">{gt("New")}</h2>
+            <h2 className="text-xs font-medium text-muted-foreground">{gt`New`}</h2>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {availableNewItems.map(({ key, label, icon: Icon, run }) => (
                 <button
@@ -161,7 +161,7 @@ export function NewTabPage({
 
         {suggestions.length > 0 ? (
           <section className="flex flex-col gap-3">
-            <h2 className="text-xs font-medium text-muted-foreground">{gt("Suggested")}</h2>
+            <h2 className="text-xs font-medium text-muted-foreground">{gt`Suggested`}</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {suggestions.map((item) => (
                 <button

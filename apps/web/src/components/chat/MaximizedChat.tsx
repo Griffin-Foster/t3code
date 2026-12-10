@@ -443,7 +443,7 @@ export function useMaximizedChatLayout({
         }}
       >
         <MessageSquareIcon className="size-3.5" />
-        {gt("Chat")}
+        {gt`Chat`}
         {tabbed ? <kbd data-g3-tab-key>⌘1</kbd> : null}
       </button>
       <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
@@ -518,7 +518,7 @@ export function useMaximizedChatLayout({
             <div
               role="separator"
               aria-orientation="vertical"
-              aria-label={gt("Resize chat sidebar")}
+              aria-label={gt`Resize chat sidebar`}
               className="absolute top-0 bottom-0 -left-1 z-30 w-2 cursor-col-resize [-webkit-app-region:no-drag]"
               onPointerDown={startResize}
             />
@@ -638,7 +638,7 @@ export function useMaximizedChatLayout({
           <button
             type="button"
             data-g3-chat-bubble
-            aria-label={gt("Open chat")}
+            aria-label={gt`Open chat`}
             onClick={open}
             className="absolute z-40 flex size-10 cursor-pointer items-center justify-center rounded-full text-foreground/85 transition-colors hover:text-foreground [-webkit-app-region:no-drag]"
             style={{ left: bubbleLeft, bottom: FLOATING_CHAT_MARGIN, transformOrigin: origin }}
@@ -650,7 +650,7 @@ export function useMaximizedChatLayout({
     }
 
     const minimized = floatingState === "minimized";
-    const closeLabel = gt("Hide chat");
+    const closeLabel = gt`Hide chat`;
     return {
       mode,
       className: cn(
@@ -709,7 +709,7 @@ export function useMaximizedChatLayout({
           <div
             role="presentation"
             data-maximized-chat-chrome
-            aria-label={gt("Drag to move the chat")}
+            aria-label={gt`Drag to move the chat`}
             className="absolute top-0 right-1 z-40 flex h-[var(--workspace-topbar-height)] w-8 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing"
             onPointerDown={startMove}
           >
@@ -772,7 +772,7 @@ const ChatSidePanelToggle = memo(function ChatSidePanelToggle({
   const gt = useGT();
   const mode = useMaximizedChatStore((state) => state.mode);
   const setMode = useMaximizedChatStore((state) => state.setMode);
-  const label = gt("Chat side panel");
+  const label = gt`Chat side panel`;
   return (
     <Tooltip>
       <TooltipTrigger

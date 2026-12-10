@@ -43,6 +43,8 @@ vi.mock("../components/ThreadGroupDialog", () => ({
   openThreadGroupDialog: vi.fn(),
   ungrouped: vi.fn(),
   useSetThreadGroups: () => vi.fn(),
+vi.mock("../lib/contextMenuShortcuts", () => ({
+  withMenuShortcuts: <T>(items: T) => items,
 }));
 vi.mock("react", () => ({
   useCallback: (callback: unknown) => callback,

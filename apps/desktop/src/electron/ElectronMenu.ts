@@ -126,7 +126,7 @@ const ACCELERATOR_KEYS: Readonly<Record<string, string>> = {
  * g3code: turns an app shortcut into an Electron accelerator so native menus show it at the end
  * of the row. Returns null for keys Electron can't display.
  */
-export function shortcutToAccelerator(
+function shortcutToAccelerator(
   shortcut: KeybindingShortcut,
   platform: NodeJS.Platform,
 ): string | null {

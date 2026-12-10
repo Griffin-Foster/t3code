@@ -3,6 +3,7 @@ import { Minimize2Icon } from "lucide-react";
 import { useGT } from "gt-react";
 import type { PointerEventHandler } from "react";
 
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { cn } from "~/lib/utils";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -47,6 +48,7 @@ export function ComposerContextMeter({
   readonly onToggleKeepFullHistory: () => void;
 }) {
   const gt = useGT();
+  const formattingLocale = useFormattingLocale();
   const fraction = usedFraction(contextWindow);
   const percent = fraction === null ? null : Math.round(fraction * 100);
   const offersCompaction = compactTokens !== null;
@@ -54,15 +56,19 @@ export function ComposerContextMeter({
   const level =
     fraction === null ? "normal" : fraction >= 0.9 ? "high" : fraction >= 0.75 ? "warn" : "normal";
 
-  const usedLabel = contextWindow ? formatContextWindowTokens(contextWindow.usedTokens) : null;
+  const usedLabel = contextWindow
+    ? formatContextWindowTokens(contextWindow.usedTokens, formattingLocale)
+    : null;
   const maxLabel =
-    contextWindow?.maxTokens != null ? formatContextWindowTokens(contextWindow.maxTokens) : null;
+    contextWindow?.maxTokens != null
+      ? formatContextWindowTokens(contextWindow.maxTokens, formattingLocale)
+      : null;
   const ariaLabel =
     percent !== null
-      ? gt("Context window {percent}% full", { percent })
+      ? gt`Context window ${{ percent }}% full`
       : usedLabel !== null
-        ? gt("Context window: {tokens} tokens used", { tokens: usedLabel })
-        : gt("Context window");
+        ? gt`Context window: ${{ tokens: usedLabel }} tokens used`
+        : gt`Context window`;
 
   return (
     <Tooltip>
@@ -85,7 +91,7 @@ export function ComposerContextMeter({
             onPointerDown={onPointerDown}
             aria-label={
               offersCompaction
-                ? gt("Compact {tokens} tokens of history before sending", { tokens: compactTokens })
+                ? gt`Compact ${{ tokens: compactTokens }} tokens of history before sending`
                 : ariaLabel
             }
             aria-pressed={offersCompaction ? compactsNext : undefined}
@@ -138,7 +144,7 @@ export function ComposerContextMeter({
       <TooltipPopup side="top" sideOffset={8} className="w-64">
         <div className="flex flex-col gap-2 py-1">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="font-medium text-foreground">{gt("Context window")}</span>
+            <span className="font-medium text-foreground">{gt`Context window`}</span>
             {percent !== null ? (
               <span
                 className={cn(
@@ -150,7 +156,7 @@ export function ComposerContextMeter({
                       : "text-foreground",
                 )}
               >
-                {gt("{percent}%", { percent })}
+                {gt`${{ percent }}%`}
               </span>
             ) : null}
           </div>
@@ -173,14 +179,12 @@ export function ComposerContextMeter({
             <div className="flex items-baseline justify-between gap-3 text-muted-foreground tabular-nums">
               <span>
                 {maxLabel !== null
-                  ? gt("{used} / {max} tokens", { used: usedLabel, max: maxLabel })
-                  : gt("{used} tokens", { used: usedLabel })}
+                  ? gt`${{ used: usedLabel }} / ${{ max: maxLabel }} tokens`
+                  : gt`${{ used: usedLabel }} tokens`}
               </span>
               {contextWindow?.autoCompactThreshold != null ? (
                 <span>
-                  {gt("Auto-compacts at {tokens}", {
-                    tokens: formatContextWindowTokens(contextWindow.autoCompactThreshold),
-                  })}
+                  {gt`Auto-compacts at ${{ tokens: formatContextWindowTokens(contextWindow.autoCompactThreshold, formattingLocale) }}`}
                 </span>
               ) : null}
             </div>
@@ -198,11 +202,11 @@ export function ComposerContextMeter({
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-foreground">
                     {compactsNext
-                      ? gt("Compacts {tokens} before your next message", { tokens: compactTokens })
-                      : gt("Keeps all {tokens} on your next message", { tokens: compactTokens })}
+                      ? gt`Compacts ${{ tokens: compactTokens }} before your next message`
+                      : gt`Keeps all ${{ tokens: compactTokens }} on your next message`}
                   </span>
                   <span className="text-muted-foreground">
-                    {compactsNext ? gt("Click to keep full history") : gt("Click to compact first")}
+                    {compactsNext ? gt`Click to keep full history` : gt`Click to compact first`}
                   </span>
                 </div>
               </div>

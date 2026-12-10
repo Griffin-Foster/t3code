@@ -1,5 +1,5 @@
 import type { PreviewAnnotationPayload } from "@t3tools/contracts";
-import { useGT } from "gt-react";
+import { part, plural, useGT } from "gt-react";
 import { MousePointerClickIcon, XIcon } from "lucide-react";
 
 import type { ComposerImageAttachment } from "~/composerDraftStore";
@@ -23,10 +23,14 @@ export function ComposerAnnotationsChip(props: {
   const gt = useGT();
   const count = props.annotations.length;
   if (count === 0) return null;
-  const label = gt(
-    "{count, plural, one {{formattedCount} annotation} other {{formattedCount} annotations}}",
-    { count, formattedCount: count.toLocaleString() },
-  );
+  const formattedCount = count.toLocaleString();
+  const label = gt`${plural(
+    { count },
+    {
+      one: part`${{ formattedCount }} annotation`,
+      other: part`${{ formattedCount }} annotations`,
+    },
+  )}`;
   const screenshotOf = (annotation: PreviewAnnotationPayload): string | null =>
     annotation.screenshot?.dataUrl ||
     props.images.find((image) => image.id === annotation.id)?.previewUrl ||
@@ -86,7 +90,7 @@ export function ComposerAnnotationsChip(props: {
                             : "text-muted-foreground text-sm italic leading-5"
                         }
                       >
-                        {comment || gt("No comment")}
+                        {comment || gt`No comment`}
                       </p>
                       <p className="truncate text-muted-foreground text-xs leading-4">
                         {annotation.pageTitle?.trim() || annotation.pageUrl}
@@ -95,7 +99,7 @@ export function ComposerAnnotationsChip(props: {
                     {screenshot ? (
                       <button
                         type="button"
-                        aria-label={gt("Enlarge screenshot")}
+                        aria-label={gt`Enlarge screenshot`}
                         className="h-9 w-14 shrink-0 cursor-zoom-in overflow-hidden rounded-md border border-border bg-background transition-opacity hover:opacity-85"
                         onClick={() => expand(annotation.id)}
                       >
@@ -108,7 +112,7 @@ export function ComposerAnnotationsChip(props: {
                     ) : null}
                     <button
                       type="button"
-                      aria-label={gt("Delete annotation")}
+                      aria-label={gt`Delete annotation`}
                       className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-background/60 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
                       onClick={() => props.onRemove(annotation.id)}
                     >
@@ -123,7 +127,7 @@ export function ComposerAnnotationsChip(props: {
         <span className="grid w-0 overflow-hidden opacity-0 transition-[width,margin,opacity] duration-200 ease-out focus-within:-ml-1 focus-within:mr-1 focus-within:w-5 focus-within:opacity-100 group-hover/annotations:-ml-1 group-hover/annotations:mr-1 group-hover/annotations:w-5 group-hover/annotations:opacity-100">
           <button
             type="button"
-            aria-label={gt("Delete all annotations")}
+            aria-label={gt`Delete all annotations`}
             className="flex size-5 items-center justify-center rounded-full text-muted-foreground hover:bg-background/70 hover:text-foreground"
             onClick={props.onRemoveAll}
           >
